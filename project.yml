@@ -1,0 +1,42 @@
+name: DshMobile
+options:
+  bundleIdPrefix: app.dsh
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+packages:
+  DshMobile:
+    path: .
+
+targets:
+  DshMobile:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/DshApp
+    dependencies:
+      - package: DshMobile
+        product: DshKit
+      - package: DshMobile
+        product: DshUI
+    info:
+      path: Sources/DshApp/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSLocalNetworkUsageDescription: 连接局域网里运行的 DSH 引擎
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.dsh.mobile
+        PRODUCT_NAME: DSH
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO

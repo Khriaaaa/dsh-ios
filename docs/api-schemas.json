@@ -1,0 +1,666 @@
+{
+ "session/attachment": {
+  "mode": "unary",
+  "description": "Read one image from the attachment store after gateway authorization.",
+  "parameters": [
+   {
+    "name": "request",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "sessionId": {
+       "type": "string",
+       "description": "Gateway permission scope only; neither Session existence nor its image references are checked."
+      },
+      "attachment": {
+       "type": "object",
+       "properties": {
+        "attachmentId": {
+         "type": "string",
+         "description": "Opaque storage identifier; never a filesystem path or bearer URL."
+        },
+        "mediaType": {
+         "type": "string",
+         "enum": [
+          "image/png",
+          "image/jpeg",
+          "image/webp",
+          "image/gif"
+         ],
+         "description": "Media type verified from the stored bytes."
+        },
+        "bytes": {
+         "type": "number",
+         "description": "Exact encoded byte length."
+        },
+        "width": {
+         "type": "number",
+         "description": "Intrinsic encoded width in pixels."
+        },
+        "height": {
+         "type": "number",
+         "description": "Intrinsic encoded height in pixels."
+        },
+        "name": {
+         "type": "string",
+         "description": "Optional display name stripped of local path information."
+        },
+        "originalDimensions": {
+         "type": "object",
+         "properties": {
+          "width": {
+           "type": "number"
+          },
+          "height": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "width",
+          "height"
+         ],
+         "additionalProperties": true,
+         "description": "Input dimensions after applying EXIF orientation and before normalization scaling. Present only when normalization reduced the image."
+        }
+       },
+       "required": [
+        "attachmentId",
+        "mediaType",
+        "bytes",
+        "width",
+        "height"
+       ],
+       "additionalProperties": true
+      }
+     },
+     "required": [
+      "sessionId",
+      "attachment"
+     ],
+     "additionalProperties": true
+    }
+   }
+  ],
+  "result": null,
+  "resultDescription": null
+ },
+ "session/cancel": {
+  "mode": "unary",
+  "description": "Cancel one active Agent turn without dropping its pending inbox.",
+  "parameters": [
+   {
+    "name": "request",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "sessionId": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "sessionId"
+     ],
+     "additionalProperties": true
+    }
+   }
+  ],
+  "result": null,
+  "resultDescription": null
+ },
+ "session/create": {
+  "mode": "unary",
+  "description": "Create one ordinary Session for a new conversation, reusing the named blank Session while it is reusable.",
+  "parameters": [
+   {
+    "name": "request",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "workspaceId": {
+       "type": "string",
+       "description": "Workspace the Session joins; exclusive with `cwd`."
+      },
+      "cwd": {
+       "type": "string",
+       "description": "Directory the Session owns when no Workspace is named."
+      },
+      "sessionId": {
+       "type": "string",
+       "description": "Blank Session to reuse while it is reusable, or the identity of a new Session when none is stored under it."
+      },
+      "agentPreset": {
+       "type": "string",
+       "description": "Preset the Session runs, replacing a reused Session's recorded preset; the configured default when omitted."
+      }
+     },
+     "required": [],
+     "additionalProperties": true
+    }
+   }
+  ],
+  "result": null,
+  "resultDescription": null
+ },
+ "session/follow": {
+  "mode": "stream",
+  "description": "Follow one Session log from its opening or resume cursor.",
+  "parameters": [
+   {
+    "name": "request",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "address": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "session"
+          },
+          "sessionId": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "kind",
+          "sessionId"
+         ],
+         "additionalProperties": true
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "subagent"
+          },
+          "parentSessionId": {
+           "type": "string"
+          },
+          "childSessionId": {
+           "type": "string"
+          },
+          "mode": {
+           "type": "string",
+           "enum": [
+            "one-shot",
+            "continuable",
+            "unknown"
+           ]
+          }
+         },
+         "required": [
+          "kind",
+          "parentSessionId",
+          "childSessionId",
+          "mode"
+         ],
+         "additionalProperties": true
+        }
+       ]
+      },
+      "activate": {
+       "type": "boolean",
+       "description": "Request background activation; omission leaves the read passive."
+      },
+      "assistantStream": {
+       "type": "boolean",
+       "const": true,
+       "description": "Include process-local assistant presentation frames for the Web client."
+      },
+      "maxMessages": {
+       "type": "number"
+      },
+      "turnWindow": {
+       "type": "object",
+       "properties": {
+        "minMessages": {
+         "type": "number",
+         "description": "Minimum append-origin user/assistant messages; must not exceed maxMessages."
+        },
+        "minTurns": {
+         "type": "number",
+         "description": "Minimum Turn starts crossed, including the partial Turn at beforeSeq."
+        }
+       },
+       "required": [
+        "minMessages",
+        "minTurns"
+       ],
+       "additionalProperties": true,
+       "description": "Stop at a Turn start after both minima, unless maxMessages or history exhaustion wins."
+      }
+     },
+     "required": [
+      "address"
+     ],
+     "additionalProperties": true
+    }
+   }
+  ],
+  "result": null,
+  "resultDescription": null
+ },
+ "session/list": {
+  "mode": "unary",
+  "description": "Read all visible Session rows without resuming an Agent.",
+  "parameters": [
+   {
+    "name": "_request",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "cursor": {
+       "type": "string"
+      }
+     },
+     "required": [],
+     "additionalProperties": true
+    }
+   }
+  ],
+  "result": null,
+  "resultDescription": null
+ },
+ "session/modelCatalog": {
+  "mode": "unary",
+  "description": "Describe every currently routable model for Host-generation selectors.",
+  "parameters": [],
+  "result": null,
+  "resultDescription": null
+ },
+ "session/page": {
+  "mode": "unary",
+  "description": "Read one cold-safe, message-aligned Session history page.",
+  "parameters": [
+   {
+    "name": "request",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "address": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "session"
+          },
+          "sessionId": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "kind",
+          "sessionId"
+         ],
+         "additionalProperties": true
+        },
+        {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "const": "subagent"
+          },
+          "parentSessionId": {
+           "type": "string"
+          },
+          "childSessionId": {
+           "type": "string"
+          },
+          "mode": {
+           "type": "string",
+           "enum": [
+            "one-shot",
+            "continuable",
+            "unknown"
+           ]
+          }
+         },
+         "required": [
+          "kind",
+          "parentSessionId",
+          "childSessionId",
+          "mode"
+         ],
+         "additionalProperties": true
+        }
+       ]
+      },
+      "throughSeq": {
+       "type": "number",
+       "description": "Inclusive log cut; omission selects the observed log end. A follow opening reports the cut it covered so a caller can pin the same point."
+      },
+      "beforeSeq": {
+       "type": "number"
+      },
+      "maxMessages": {
+       "type": "number"
+      },
+      "turnWindow": {
+       "type": "object",
+       "properties": {
+        "minMessages": {
+         "type": "number",
+         "description": "Minimum append-origin user/assistant messages; must not exceed maxMessages."
+        },
+        "minTurns": {
+         "type": "number",
+         "description": "Minimum Turn starts crossed, including the partial Turn at beforeSeq."
+        }
+       },
+       "required": [
+        "minMessages",
+        "minTurns"
+       ],
+       "additionalProperties": true,
+       "description": "Stop at a Turn start after both minima, unless maxMessages or history exhaustion wins."
+      }
+     },
+     "required": [
+      "address"
+     ],
+     "additionalProperties": true
+    }
+   }
+  ],
+  "result": null,
+  "resultDescription": null
+ },
+ "session/projections": {
+  "mode": "unary",
+  "description": "Read exact projections, returning cached hints only when migration is required.",
+  "parameters": [
+   {
+    "name": "request",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "sessionId": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "sessionId"
+     ],
+     "additionalProperties": true
+    }
+   }
+  ],
+  "result": null,
+  "resultDescription": null
+ },
+ "session/prompt": {
+  "mode": "unary",
+  "description": "Admit one prompt after explicitly resuming its Session.",
+  "parameters": [
+   {
+    "name": "request",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "requestId": {
+       "type": "string",
+       "description": "Client-minted identity persisted on the accepted inbox input, including empty continuation."
+      },
+      "sessionId": {
+       "type": "string"
+      },
+      "mode": {
+       "type": "string",
+       "enum": [
+        "queue",
+        "steer"
+       ]
+      },
+      "content": {
+       "type": "array",
+       "items": {
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "const": "text"
+           },
+           "text": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "type",
+           "text"
+          ],
+          "additionalProperties": true
+         },
+         {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "const": "image"
+           },
+           "mediaType": {
+            "type": "string",
+            "enum": [
+             "image/png",
+             "image/jpeg",
+             "image/webp",
+             "image/gif"
+            ]
+           },
+           "data": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "type",
+           "mediaType",
+           "data"
+          ],
+          "additionalProperties": true
+         },
+         {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "const": "file"
+           },
+           "receiptId": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "type",
+           "receiptId"
+          ],
+          "additionalProperties": true
+         }
+        ]
+       },
+       "description": "Non-whitespace text or attachments; an empty array continues an eligible failed idle Session."
+      },
+      "clientTimeZone": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "requestId",
+      "sessionId",
+      "mode",
+      "content"
+     ],
+     "additionalProperties": true
+    }
+   }
+  ],
+  "result": null,
+  "resultDescription": null
+ },
+ "session/rename": {
+  "mode": "unary",
+  "description": "Rename one Session after explicitly resuming it.",
+  "parameters": [
+   {
+    "name": "request",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "sessionId": {
+       "type": "string"
+      },
+      "title": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "sessionId",
+      "title"
+     ],
+     "additionalProperties": true
+    }
+   }
+  ],
+  "result": null,
+  "resultDescription": null
+ },
+ "session/selectModel": {
+  "mode": "unary",
+  "description": "Select one Session-local model after explicitly resuming the Session; save the default in the background.",
+  "parameters": [
+   {
+    "name": "request",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "sessionId": {
+       "type": "string"
+      },
+      "provider": {
+       "type": "string"
+      },
+      "model": {
+       "type": "string"
+      },
+      "reasoningEffort": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "sessionId",
+      "provider",
+      "model"
+     ],
+     "additionalProperties": true
+    }
+   }
+  ],
+  "result": null,
+  "resultDescription": null
+ },
+ "userQuestions/answer": {
+  "mode": "unary",
+  "description": "Answer a continued question. The reply is steered into the agent as a user message whose source names the call; that message is also the record that closes the question in the projection.",
+  "parameters": [
+   {
+    "name": "agent",
+    "schema": {
+     "type": "string"
+    }
+   },
+   {
+    "name": "callId",
+    "schema": {
+     "type": "string"
+    }
+   },
+   {
+    "name": "answer",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "answers": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The answered question id."
+         },
+         "selected": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Selected option labels. May accompany custom text for a multi-select question."
+         },
+         "custom": {
+          "type": "string",
+          "description": "Optional free-text \"Other\" answer."
+         }
+        },
+        "required": [
+         "id",
+         "selected"
+        ],
+        "additionalProperties": true
+       },
+       "description": "Structured answers keyed by question id."
+      }
+     },
+     "required": [
+      "answers"
+     ],
+     "additionalProperties": true
+    }
+   }
+  ],
+  "result": {
+   "type": "boolean",
+   "description": "Whether the question is still continued; an accepted reply stays queued until the agent admits its user message."
+  },
+  "resultDescription": "Whether the question is still continued; an accepted reply stays queued until the agent admits its user message."
+ },
+ "userQuestions/attachWait": {
+  "mode": "stream",
+  "description": "Let one answer UI hold a live timed wait. Closing the stream releases its claim.",
+  "parameters": [
+   {
+    "name": "agent",
+    "schema": {
+     "type": "string"
+    }
+   },
+   {
+    "name": "callId",
+    "schema": {
+     "type": "string"
+    }
+   }
+  ],
+  "result": {
+   "type": "object",
+   "properties": {
+    "remainingMs": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "remainingMs"
+   ],
+   "additionalProperties": true,
+   "description": "One Host-computed remaining duration, or no frames once the wait ended."
+  },
+  "resultDescription": "One Host-computed remaining duration, or no frames once the wait ended."
+ }
+}

@@ -1,0 +1,14 @@
+# build products
+build/
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+DshMobile.xcodeproj/
+
+# local reference copies (fish-pocket source, 150MB+)
+vendor/
+
+# OS noise
+.DS_Store
+Thumbs.db
