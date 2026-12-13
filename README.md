@@ -79,7 +79,7 @@ open DshMobile.xcodeproj
 
 连上后会列出会话，点进去就是聊天页；发一句话，事件会实时投影成正文、思考块和工具卡。
 
-没有 Mac 的话，仓库自带 `.github/workflows/ios-build.yml`：推到 GitHub 就会在 macOS runner 上跑 `swift test` + `xcodebuild`，编译错误直接出在 CI 日志里，这是我在 Windows 上验不到的那部分的替代手段。
+没有 Mac 的话，先看 [BUILD-WINDOWS.md](BUILD-WINDOWS.md)：里面是这台 Windows 上的实测状态、三条可走的路（xtool / theos / Actions）和一键脚本。也可以直接用仓库自带的 `.github/workflows/ios-build.yml`：推到 GitHub 就会在 macOS runner 上跑 `swift test` + `xcodebuild`，编译错误直接出在 CI 日志里，这是我在 Windows 上验不到的那部分的替代手段。
 
 不用 Xcode 也能先验的东西：
 

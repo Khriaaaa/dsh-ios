@@ -2,6 +2,8 @@ import SwiftUI
 import DshKit
 import DshUI
 
+#if os(iOS)
+
 @main
 struct DshApp: App {
     @StateObject private var model = AppModel()
@@ -105,3 +107,18 @@ struct ConnectSheet: View {
         }
     }
 }
+
+#endif
+
+#if !os(iOS)
+
+/// The app itself is iOS-only. Other platforms still get a valid executable so `swift build`
+/// and `swift test` stay green on a Mac or in CI without an iOS toolchain.
+@main
+struct DshDesktopStub {
+    static func main() {
+        print("DSH for iOS — build with xtool (see BUILD-WINDOWS.md); nothing to run here.")
+    }
+}
+
+#endif
