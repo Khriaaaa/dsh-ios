@@ -1,2 +1,8 @@
 version: 1
 bundleID: app.dsh.mobile
+# Package.swift 里的可执行 target；xtool 用它产出 .ipa
+product: DshIos
+# 需要自定义 Info.plist（本地网络权限 / ATS）时取消下面一行；文件已备好
+# infoPath: App/Info.plist
+# 有 App 图标时放一张 png（非 alpha），再取消下面一行
+# iconPath: App/Icon.png
